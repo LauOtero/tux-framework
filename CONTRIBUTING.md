@@ -2,7 +2,7 @@
 
 > **Nota importante**: tux-framework se publica bajo la **[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)**.  
 > - **Uso no comercial**: Libre bajo la licencia actual  
-> - **Uso comercial**: **Requisito obligatorio: contribución financiera al proyecto** (código, documentación, tests, bugs, o soporte financiero)
+> - **Uso comercial**: **Requisito obligatorio: contribución financiera al proyecto** (código, documentación, tests, bugs, o soporte financiero - **acuerdo bilateral, sin mínimo mensual**)
 
 ---
 
@@ -82,7 +82,7 @@ pixi run mojo build --emit llvm --target-triple loongarch64-unknown-linux-gnu
 | **Documentación** | Docs mejoradas, guías, ejemplos, tutoriales |
 | **Tests** | Tests unitarios, integración, stress, constant-time |
 | **Fuzz/Security** | Fuzzing, auditorías, reporte de vulnerabilidades |
-| **Soporte financiero** | **OBLIGATORIO** - Sponsorship via GitHub Sponsors o directo (mínimo $500/mes o equivalente) |
+| **Soporte financiero** | **OBLIGATORIO** - Sponsorship via GitHub Sponsors o directo (**acuerdo bilateral, sin mínimo mensual**) |
 | **Infraestructura** | CI runners, hardware para cross-compile, hosting |
 
 **Proceso:**
@@ -91,7 +91,7 @@ pixi run mojo build --emit llvm --target-triple loongarch64-unknown-linux-gnu
 3. Espera confirmación de mantenedor
 4. Usa en producción bajo la misma licencia
 
-> **Importante**: La contribución financiera es el único requisito que garantiza automáticamente la licencia comercial. Las contribuciones de código/docs/tests deben ser revisadas y aprobadas por el mantenedor antes de que se conceda la licencia comercial.
+> **Importante**: La **contribución financiera es el único requisito que garantiza automáticamente la licencia comercial** (acuerdo bilateral, sin mínimo mensual). Las contribuciones de código/docs/tests deben ser revisadas y aprobadas por el mantenedor antes de que se conceda la licencia comercial.
 
 ### Verificación
 El mantenedor verificará que la contribución sea **sustancial y valiosa** para el proyecto antes de otorgar la licencia comercial.
