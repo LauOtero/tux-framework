@@ -4,6 +4,8 @@
 /.pixi/
 /deps/
 /docs/implementation/
+# Excepción: mantener el acuerdo financiero bilateral
+!/docs/implementation/ACUERDO-FINANCIERO-BILATERAL.md
 
 # Binarios y objetos
 *.so
