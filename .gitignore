@@ -3,6 +3,7 @@
 /dist/
 /.pixi/
 /deps/
+/docs/implementation/
 
 # Binarios y objetos
 *.so
