@@ -83,7 +83,7 @@ git push origin v0.1.0
 | [ ] | ABI version: 1 (incrementar si cambia) |
 | [ ] | Traceability: 210 rutas verificadas |
 | [ ] | No allocations in hot paths |
-| [ ] | PolyForm Noncommercial License 1.0.0 |
+|- [ ] | PolyForm Noncommercial License 1.0.0 (uso comercial requiere acuerdo financiero) |
 
 ## Historico de releases
 
@@ -95,6 +95,7 @@ git push origin v0.1.0
 - T-208: Caché de sentencias en PG/MariaDB
 - T-209/T-210: RowView zero-copy, binario PostgreSQL, COPY streaming
 - T-401 a T-503: Fases completadas (estrés, multiarquitectura, docs, cutover)
+- **Licencia comercial: contribución financiera obligatoria (acuerdo bilateral, sin mínimo mensual)**
 - 425 archivos .mojo (99,954 líneas)
 - 67 suites de tests
 - 4 compuertas CI

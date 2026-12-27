@@ -40,6 +40,8 @@ Para reportar una vulnerabilidad de seguridad, por favor envía un correo a **se
 
 Todas las contribuciones (incluyendo fixes de seguridad) están sujetas a la [PolyForm Noncommercial License 1.0.0](LICENSE).
 
+**Licencia comercial**: Requiere contribución financiera obligatoria (acuerdo bilateral, sin mínimo mensual).
+
 ---
 
 *Última actualización: $(date +%Y-%m-%d)*
