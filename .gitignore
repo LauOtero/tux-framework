@@ -1,0 +1,20 @@
+# Artefactos de compilación y empaquetado
+/build/
+/dist/
+/.pixi/
+/deps/
+
+# Binarios y objetos
+*.so
+*.o
+*.a
+*.mojoc
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor / sistema
+*.swp
+.DS_Store

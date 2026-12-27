@@ -1,0 +1,7 @@
+name=example-accelerator
+abi_version=1
+kind=accelerator
+backend=opencl
+wcet_ns=50000
+library=tux_framework_example_driver
+entry_symbol=tux_framework_example_vtable

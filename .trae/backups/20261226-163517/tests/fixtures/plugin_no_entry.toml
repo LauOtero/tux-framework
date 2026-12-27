@@ -1,0 +1,6 @@
+name=no-entry-plugin
+abi_version=1
+kind=accelerator
+backend=opencl
+wcet_ns=1000
+library=tux_framework_example_driver

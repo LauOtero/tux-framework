@@ -1,0 +1,29 @@
+# Manifiesto del componente opcional de base de datos (tux_framework_db).
+# Raíces de inclusión: -I src/tux_framework_db (paquetes dbbridge/sqlite/postgres/mariadb)
+# y -I src (tux_framework, tux_framework_common).
+# Depende de tux_framework y tux_framework_common; NUNCA de max.* ni de tux_framework_gpu.
+
+[component]
+name = "tux_framework_db"
+version = "0.1.0"
+kind = "mojo-db"
+abi_version = 1
+language = "mojo-1.3"
+
+[build]
+include_root = "src/tux_framework_db"
+packages = ["dbbridge", "sqlite", "postgres", "mariadb"]
+
+[dependencies]
+mojo = ">=1.3.0,<2"
+tux_framework_common = { include = "src/tux_framework_common", version = "0.1.0", packages = ["contracts", "memory", "integrity"] }
+tux_framework = { include = "src", version = "0.1.0", packages = ["tux_framework"] }
+# Bibliotecas C cargadas dinámicamente (dlopen) en runtime, nunca enlazadas en compilación:
+# libsqlite3, libpq, libmariadb (sqlite, libpq, mariadb-connector-c en pixi.toml).
+# Prohibido: max-all / max.* (componente sin MAX).
+
+[interfaces.public]
+dbbridge = ["connection", "core", "drivers", "ffi", "pool"]
+sqlite = ["core", "query", "session", "types"]
+postgres = ["core", "pool", "query", "session", "types"]
+mariadb = ["core", "query", "session", "types"]

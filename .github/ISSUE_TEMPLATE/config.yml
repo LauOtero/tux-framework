@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Preguntas / Discusión
+    url: https://github.com/tux-framework/tux-framework/discussions
+    about: Preguntas generales, discusiones de diseño, ayuda con uso
+  - name: Seguridad
+    url: mailto:security@tux-framework.dev
+    about: Reportar vulnerabilidades de seguridad de forma confidencial

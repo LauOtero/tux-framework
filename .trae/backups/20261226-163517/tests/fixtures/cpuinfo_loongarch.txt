@@ -1,0 +1,4 @@
+system type		: generic-loongson-machine
+processor		: 0
+model name		: Loongson-3A6000
+Features		: lsx lasx

@@ -1,0 +1,2 @@
+apple,t8103
+apple,arm-platform

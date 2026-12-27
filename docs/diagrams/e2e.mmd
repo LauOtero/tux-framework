@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant U as Usuario (Mojo)
+    participant RT as Runtime
+    participant CAP as Capabilities
+    participant DSP as Dispatch
+    participant MEM as Memory
+    participant EX as Exec
+    participant DEV as Device/Plugin
+
+    U->>RT: Runtime.discover()
+    RT->>CAP: sondear CPU + aceleradores
+    CAP-->>RT: DeviceGraph + CapabilitySet
+    RT->>DSP: construir y congelar tabla
+    DSP-->>RT: plan por (op, dtype, tier)
+    U->>RT: hal.map(kernel, src, dst)
+    RT->>DSP: resolver plan
+    DSP->>MEM: ensure_placeable(src,dst)
+    MEM->>DEV: alloc/migrate (o DMA-BUF)
+    RT->>EX: enqueue(run, args)
+    EX->>DEV: launch
+    EX-->>U: Event/Task
+    U->>EX: task.wait()
+    EX->>DEV: synchronize
+    DEV-->>U: resultado

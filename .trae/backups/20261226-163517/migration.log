@@ -1,0 +1,12 @@
+Migración threads -> src/tux_framework/threads (2026-12-26T16:35:22+01:00)
+OK atomic.mojo d3544189dcb1199f2d5ffaec98bedadede6fee159bdaa7237f7ad1f79e2ab6dc
+OK ffi.mojo 1beb4010215e1fd387677310df7b7b66fa8827f26af08b5f247072b31cccf077
+OK __init__.mojo dc9a2fb80e58f832ae82b40c54274a06b53f261b4f802738a996a10e5a5c7f69
+OK mutex.mojo 7639a6d3733f119431c0e01f1f6226da7aba54088cde549b9fffcd9c895dcbbf
+OK parallel.mojo b893ba9a0a1a3fcc8f8a79c7c9b340476010a511595eef6b0c2a0a27219f45cf
+OK pool.mojo d2bf1af2f93ee3eb5415c73372f8018fef9e785859746081946b25698c4d89bc
+OK thread.mojo c58864d732de15b030dc274e2177b64bb615f7c4a4706e49936878958143ce2b
+copied dbbridge
+copied sqlite
+copied postgres
+copied mariadb

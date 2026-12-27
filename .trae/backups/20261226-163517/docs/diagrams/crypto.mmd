@@ -1,0 +1,26 @@
+flowchart TD
+    A[Runtime.discover] --> H[hwcaps: /proc/cpuinfo + sysctlbyname]
+    H --> B{CapabilitySet}
+    B -->|x86 + VAES compilado| V[VAES 256: 8 bloques]
+    B -->|x86 + AES_HW sin VAES| C[AES-NI 4 bloques]
+    B -->|ARM/Apple + AES_HW| D[ARMv8 Crypto]
+    B -->|RISC-V + zkne/zknd| E[Zkne/Zknd]
+    B -->|sin AES_HW o no compilado| F[AES software bitsliced]
+    B -->|SHA_HW + SHA-NI compilado| S[ShaPlan SHA-NI]
+    B -->|sin SHA_NI| SS[ShaPlan software SHA-256/384/512]
+    B -->|PCLMUL/PMULL| G[GHASH hardware]
+    B -->|sin CLMUL| GH[GHASH software]
+    V --> I[CryptoPlan / ShaPlan congelados]
+    C --> I
+    D --> I
+    E --> I
+    F --> I
+    S --> I
+    SS --> I
+    G --> J[Modos ECB/CTR/CBC/GCM]
+    GH --> J
+    I --> J
+    J --> K[Fachada hal.aes_* / sha* / hmac_*]
+    I --> R[CTR_DRBG AES-256 + /dev/urandom]
+    R --> K
+    K --> L[KAT FIPS-197 / 180-4 / SP800-38A/38D / SP800-90A]

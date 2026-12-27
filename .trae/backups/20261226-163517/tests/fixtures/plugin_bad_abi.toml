@@ -1,0 +1,5 @@
+name=bad-abi-plugin
+abi_version=999
+kind=gpu
+backend=cuda
+wcet_ns=10

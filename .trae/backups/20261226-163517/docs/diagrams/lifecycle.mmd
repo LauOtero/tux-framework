@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Descubierto: sonda (sysfs/CPUID/DT)
+    Descubierto --> Validado: KAT + self-test
+    Validado --> Registrado: driver plugin cargado
+    Registrado --> Idle
+    Idle --> Prestado: buffer asignado
+    Prestado --> Idle: buffer liberado
+    Idle --> Sincronizando: event.wait / stream.sync
+    Sincronizando --> Idle
+    Idle --> Error: fallo de runtime
+    Error --> Cuarentena: marcado no saludable
+    Cuarentena --> [*]: fallback a CPU
+    Registrado --> [*]: shutdown (dlclose)

@@ -1,0 +1,41 @@
+[workspace]
+authors = ["Team TuxedoRT <team.tuxedort@gmail.com>"]
+channels = [
+    "conda-forge",
+    "https://repo.prefix.dev/modular-community",
+    "https://conda.modular.com/max/"
+]
+name = "tux-framework"
+version = "0.1.0"
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+license = "Apache-2.0"
+
+
+[dependencies]
+# Compilador de Mojo 1.3.x
+mojo = ">=1.3.0,<2"
+python = ">=3.14.10,<3.15"
+max-all = ">=26.8.0,<27"
+# SQLite: provee libsqlite3.
+sqlite = ">=3.55.0,<4"
+# MariaDB/MySQL: provee libmariadb (librería cliente C, no el conector Python).
+mariadb-connector-c = ">=3.4.11,<4"
+# PostgreSQL: provee libpq (librería cliente C).
+libpq = ">=17.12,<20"
+
+[tasks]
+test = "./scripts/run-tests.sh"
+test-modes = "./scripts/run-modes.sh"
+test-db = "./scripts/run-tests-db.sh sqlite"
+test-db-mysql = "./scripts/run-tests-db.sh mysql"
+test-db-postgres = "./scripts/run-tests-db.sh postgres"
+bench = "python3 tools/bench/run_matrix.py"
+bench-db = "python3 tools/bench/run_db_matrix.py"
+stress = "./scripts/run-stress.sh"
+stress-asan = "./scripts/run-stress.sh address"
+stress-tsan = "./scripts/run-stress.sh thread"
+build = "./scripts/build-release.sh"
+sdk = "./scripts/package-sdk.sh"
+check = "python3 tools/ci/check_no_malloc.py && python3 tools/ci/check_abi_versions.py && python3 tools/ci/check_traceability.py && python3 tools/ci/check_selective_compile.py"
+doc-gate = "python3 tools/ci/check_docs.py"
+format = "mojo format src/tux_framework src/tux_framework_common src/tux_framework_gpu src/tux_framework_db examples tests plugins/example"

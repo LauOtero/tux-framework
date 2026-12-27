@@ -1,0 +1,7 @@
+name=bad-symbol-plugin
+abi_version=1
+kind=accelerator
+backend=opencl
+wcet_ns=1000
+library=build/lib/libtux_framework_example_driver
+entry_symbol=tux_framework_missing_symbol

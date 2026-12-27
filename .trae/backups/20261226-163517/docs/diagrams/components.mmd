@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph L5["Capa 5 · API pública (Tier 0/1)"]
+        A1["hal.map / reduce / matmul / crc"]
+        A2["Runtime, Device, Stream"]
+    end
+
+    subgraph L4["Capa 4 · Planificación y ejecución"]
+        B1["Dispatch congelado"]
+        B2["Modelo de coste"]
+        B3["Colas · Streams · Events · Graphs"]
+    end
+
+    subgraph L3["Capa 3 · Memoria heterogénea"]
+        C1["Espacios: HOST/DEVICE/MANAGED/DMA_BUF"]
+        C2["Arenas y pools"]
+        C3["Política de colocación/migración"]
+    end
+
+    subgraph L2["Capa 2 · Contratos (traits)"]
+        D1["Device"]
+        D2["Allocator"]
+        D3["Kernel"]
+        D4["Backend"]
+    end
+
+    subgraph L1["Capa 1 · Modelo de capacidades"]
+        E1["Arch / Vendor / MicroArch / OS"]
+        E2["CapabilitySet (HWCap)"]
+        E3["DeviceDescriptor / DeviceGraph"]
+    end
+
+    subgraph L0["Capa 0 · Descubrimiento y plugins"]
+        F1["Sondas: CPUID · DT · HWCAP · hwprobe · sysfs"]
+        F2["Plugin loader (dlopen)"]
+        F3["Driver ABI C · Compiler hooks"]
+    end
+
+    L5 --> L4 --> L3 --> L2 --> L1 --> L0

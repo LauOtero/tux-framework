@@ -1,0 +1,29 @@
+# Manifiesto de build del componente compartido tux_framework_common.
+# Raíz de inclusión: -I src/tux_framework_common
+# Sin dependencias de runtime: sólo stdlib de Mojo (ni MojoTUX ni MAX).
+
+[component]
+name = "tux_framework_common"
+version = "0.1.0"
+kind = "shared"
+abi_version = 1
+language = "mojo-1.3"
+
+[build]
+include_root = "src/tux_framework_common"
+packages = ["contracts", "memory", "integrity"]
+# El directorio físico usa guion bajo (tux_framework_common); la raíz de inclusión
+# expone los subpaquetes anteriores.
+
+[dependencies]
+mojo = ">=1.3.0,<2"
+# Prohibido: max-all / max.* (la capa compartida no conoce ningún runtime)
+# Prohibido: tux_framework (evita ciclos)
+
+[interfaces.public]
+contracts = [
+  "errors", "domain", "capabilities", "tensor", "config",
+  "placement", "logging", "gpu_iface",
+]
+memory = ["buffer", "arena"]
+integrity = ["fec.gf256", "fec.reed_solomon"]

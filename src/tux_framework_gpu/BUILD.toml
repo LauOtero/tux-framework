@@ -1,0 +1,36 @@
+# Manifiesto de build del componente GPU/inferencia MAX (tux_framework_gpu).
+# Raíz de inclusión: -I src/tux_framework_gpu
+# Depende de max-all (max.gpu) y de tux_framework_common; NUNCA de tux_framework.
+
+[component]
+name = "tux_framework_gpu"
+version = "0.1.0"
+kind = "gpu-inference"
+abi_version = 1
+language = "mojo-1.3"
+
+[build]
+include_root = "src/tux_framework_gpu"
+packages = ["runtime", "kernels", "operators", "inference", "facade"]
+
+[dependencies]
+mojo = ">=1.3.0,<2"
+max-all = ">=26.8.0,<27"
+tux_framework_common = { include = "src/tux_framework_common", version = "0.1.0", packages = ["contracts", "memory", "integrity"] }
+# Prohibido: tux_framework (el modo MAX autónomo no requiere la capa Mojo)
+
+[interfaces.public]
+facade = [
+  "GpuSession", "create_session", "gpu_available", "gpu_profile",
+  "scale_f32", "scale_on_state", "scale_f32_zero_copy",
+  "reduce_f32", "reduce_on_state", "fuse_linear_f32", "fuse_linear_on_state",
+  "alloc_device_tensor", "copy_to_device", "copy_from_device",
+  "map_f32_device", "reduce_f32_device", "synchronize_device",
+  "load_model", "infer", "MaxModel", "inference_available", "engine_status",
+  "detect_quantization", "plan_map", "plan_reduce", "BLOCK_SIZE",
+  "active_vendor", "active_block_size", "active_profile",
+]
+runtime = ["state", "session", "calibrate"]
+kernels = ["generic", "arch"]
+operators = ["general", "plan", "buffer"]
+inference = ["engine"]

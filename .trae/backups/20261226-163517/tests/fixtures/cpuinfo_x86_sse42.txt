@@ -1,0 +1,6 @@
+processor	: 0
+vendor_id	: AuthenticAMD
+cpu family	: 25
+model		: 96
+model name	: AMD Ryzen 7 4800H with Radeon Graphics
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr sse sse2 ssse3 pclmulqdq fma cx16 sse4_1 sse4_2 avx avx2 bmi1 bmi2

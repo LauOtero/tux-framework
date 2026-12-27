@@ -1,0 +1,6 @@
+processor	: 0
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: Intel(R) Core(TM) Ultra 7 155H
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr sse sse2 ssse3 pclmulqdq fma cx16 sse4_1 sse4_2 avx avx2 avx512f aes vaes sha_ni

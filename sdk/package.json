@@ -1,0 +1,13 @@
+{
+  "name": "tux-framework",
+  "version": "0.1.0",
+  "description": "tux-framework: capa de abstracción de hardware heterogéneo para Mojo 1.3 / MAX 26.8",
+  "license": "Apache-2.0",
+  "abi": {
+    "tux_framework_abi": 1
+  },
+  "entrypoints": {
+    "mojo_package": "tux_framework",
+    "c_header": "include/tux_framework/tux_framework_abi.h"
+  }
+}

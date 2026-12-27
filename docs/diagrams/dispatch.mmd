@@ -1,0 +1,13 @@
+flowchart LR
+    A[Op solicitada] --> B{Plan congelado?}
+    B -->|no| Z[Runtime.refresh fuera de caliente]
+    B -->|sí| C{Backend preferido sano?}
+    C -->|no| D[Siguiente tier]
+    C -->|sí| E{KAT verde?}
+    E -->|no| F[Marcar unhealthy + D]
+    E -->|sí| G{rentable?}
+    G -->|no| D
+    G -->|sí| H[Ejecutar en backend]
+    D --> I{queda tier?}
+    I -->|sí| C
+    I -->|no| J[Fallback software universal]

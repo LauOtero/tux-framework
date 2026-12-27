@@ -1,0 +1,4 @@
+# Excluir todo lo que no sea src/
+*
+!src/
+!src/**
