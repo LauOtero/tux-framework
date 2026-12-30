@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "project.mojo": {
+    "mojo-project": {
       "type": "stdio",
       "command": "/bin/bash",
       "args": [
@@ -16,10 +16,10 @@
         "MOJO_MCP_LOG_LEVEL": "info"
       }
     },
-    "Modular MCP": {
+    "modular-mcp": {
       "url": "https://mojo-mcp.modular.com/mcp/"
     },
-    "Mojo shelf": {
+    "mojo-shelf": {
       "url": "https://mojoshelf.org/mcp"
     },
     "codebase-memory-mcp": {

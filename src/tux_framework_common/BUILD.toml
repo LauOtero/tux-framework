@@ -11,7 +11,7 @@ language = "mojo-1.3"
 
 [build]
 include_root = "src/tux_framework_common"
-packages = ["contracts", "memory", "integrity"]
+packages = ["contracts", "dsl", "memory", "integrity", "foundation", "formats"]
 # El directorio físico usa guion bajo (tux_framework_common); la raíz de inclusión
 # expone los subpaquetes anteriores.
 
@@ -25,6 +25,6 @@ contracts = [
   "errors", "domain", "capabilities", "tensor", "config",
   "placement", "logging", "gpu_iface",
 ]
-memory = ["buffer", "arena"]
+memory = ["buffer", "arena", "cache_padded"]
 integrity = ["fec.gf256", "fec.reed_solomon"]
 bench = ["bench"]

@@ -23,11 +23,11 @@ tux-framework es un framework base reutilizable por cualquier proyecto (daemons,
 
 ## Mapa de Arquitectura (Consulta Obligatoria)
 
-Antes de modificar cualquier archivo bajo `src/`, `tests/` o `docs/`:
+Antes de modificar cualquier archivo bajo `src/`, `tests/` o `docs/`, consulta el grafo de código indexado en el servidor MCP `codebase-memory-mcp` (índice del proyecto: `tux-framework-src`):
 
-1. **Consultar** `.trae/rules/arquitectura-tux-framework.md`: contiene el mapa de componentes y capas (`tux-framework`, `tux_framework_common`, `tux_framework_gpu`), todas las funcionalidades y símbolos clave por módulo, reglas de include path, flujo de decisión, **checklist obligatorio de máximo aprovechamiento (§3)** y comandos. Es la referencia rápida de arquitectura.
-2. **Mantenerla actualizada en el mismo cambio** que cualquier alta, baja, movimiento o renombrado de módulo, símbolo público, capa, suite, comando o funcionalidad. Un cambio que modifica la arquitectura sin actualizar `arquitectura-tux-framework.md` se considera incompleto y no debe cerrarse.
-3. **Cumplir el checklist de máximo aprovechamiento** de este documento y de `arquitectura-tux-framework.md` §3: portabilidad Linux/macOS × todas las arquitecturas soportadas, máximo rendimiento, resiliencia absoluta, tiempo real determinista cuando se requiera, reutilización total y verificación/documentación en el mismo cambio.
+1. **Consultar** el índice MCP `tux-framework-src` con `search_code`, `get_graph_schema`, `get_architecture` o `index_status` para localizar componentes, capas, símbolos clave y reglas de include path por módulo (`tux_framework`, `tux_framework_common`, `tux_framework_db`, `tux_framework_gpu`, `tux_framework_machines`).
+2. **Mantener actualizado el índice** en el mismo cambio ante cualquier alta, baja, movimiento o renombrado de módulo, símbolo público, capa, suite, comando o funcionalidad. Un cambio que modifica la arquitectura sin reindexar el MCP se considera incompleto y no debe cerrarse.
+3. **Cumplir el checklist de máximo aprovechamiento** de este documento (§3): portabilidad Linux/macOS × todas las arquitecturas soportadas, máximo rendimiento, resiliencia absoluta, tiempo real determinista cuando se requiera, reutilización total y verificación/documentación en el mismo cambio.
 4. Si un cambio afecta a funcionalidades o API, actualizar también los manuales, la especificación, `MODULARIZACION-tux-framework.md` y las guías correspondientes en el mismo cambio.
 
 ## Protocolo Obligatorio Antes de Implementar
@@ -171,41 +171,69 @@ El motor asíncrono de ultra baja latencia vive en `src/tux_framework/exec/` (co
 
 ---
 
-## Activación Obligatoria de Skills
+## Consulta del Grafo del Framework (reemplaza a las Skills)
 
-Al crear, editar, depurar o revisar código `.mojo`, carga y aplica la skill correspondiente antes de escribir la primera línea:
+En lugar de cargar skills individuales, consulta el índice del MCP `codebase-memory-mcp` (proyecto `tux-framework-src`) antes de crear, editar, depurar o revisar código `.mojo`:
 
-| Tarea | Skill obligatoria |
-|---|---|
-| Cualquier archivo `.mojo`, sintaxis o revisión | `mojo-syntax` |
-| Diseño de structs/traits/APIs públicas | `mojo-api-design` |
-| Pruebas con `std.testing` / `TestSuite` | `mojo-testing` |
-| Antes de cerrar un cambio en `.mojo` | `mojo-idiomatic-review` |
-| Rendimiento, SIMD, benchmarks, WCET | `mojo-extreme-optimization` y `mojo-simd-extreme` |
-| GPU / MAX / kernels | `mojo-gpu-fundamentals` |
-| Migración o sintaxis heredada (<=1.1) | `mojo-1-3-migration-and-idioms` |
-| Interoperabilidad o ABI C desde Mojo | `mojo-c-ffi` |
+- Usa `search_code(project="tux-framework-src", pattern="<símbolo>")` para localizar definiciones, módulos y referencias.
+- Usa `get_graph_schema(project="tux-framework-src")` para ver etiquetas de nodo y tipos de arista disponibles.
 
-Skills propias del repositorio (fuentes en `skills/mojo-tux-framework-*/SKILL.md`, resumen en `docs/skills.md`; son de activación prioritaria para su dominio):
 
-| Tarea | Skill tux-framework |
-|---|---|
-| Arquitectura, ubicación de código, modos y reglas | `mojo-tux-framework-overview` |
-| API pública, `Config`, `HalError` y degradación | `mojo-tux-framework-api` |
-| Capacidades, sondas, SoC y fixtures | `mojo-tux-framework-capabilities` |
-| Portabilidad Linux/macOS y arquitecturas soportadas | `mojo-tux-framework-multiarch` |
-| Dispatch, `CostModel`, KSC y fusión | `mojo-tux-framework-dispatch` |
-| Memoria, arenas, `BufferPool` y zero-copy | `mojo-tux-framework-memory` |
-| Motor asíncrono, reactor, `HalExecutor` y corrutinas | `mojo-tux-framework-async` |
-| GPU MAX, inferencia y GPU nativa | `mojo-tux-framework-gpu-max` |
-| Plugins (`plugin.toml`, hooks, loader, bridge) | `mojo-tux-framework-plugins` |
-| ABI C23 de plugins y versionado | `mojo-tux-framework-c23-abi` |
-| Pruebas, KAT, `constant_time`, modos y CI | `mojo-tux-framework-testing` |
-| Benchmarks, WCET, tiempo real y calibración | `mojo-tux-framework-performance` |
-| Pixi, scripts, MCP, SDK y trazabilidad | `mojo-tux-framework-tooling` |
-| Diagnóstico y errores frecuentes | `mojo-tux-framework-debugging` |
+## Regla de Optimización del MCP y Flujos de Trabajo
 
-Para archivos `.c`/`.h`: si existe `.trae/skills/c23-extreme-rt/SKILL.md`, cárgala antes de modificarlos; en su defecto, aplica estrictamente la sección [Reglas C23](#reglas-c23) de este documento. No generes una sola línea de C sin verificar que compila limpia con las banderas de esa sección.
+### Principio general
+El servidor `codebase-memory-mcp` con índice `tux-framework-src` (4263 nodos, 15230 aristas) es la fuente autorizada para consultas al código del framework. **Siempre consulta el MCP antes de leer archivos** — esto ahorra tokens y garantiza que obtienes la información más actualizada y contextual.
+
+### Patrón de consulta óperativo (5 pasos)
+
+```python
+# Paso 1: Verificar estado del índice
+index_status(project="tux-framework-src")
+
+# Paso 2: Buscar el símbolo
+search_code(project="tux-framework-src", pattern="<símbolo>")
+
+# Paso 3: Entender el grafo (opcional pero recomendado)
+get_graph_schema(project="tux-framework-src")
+
+# Paso 4: Obtener fragmento de código (si es necesario)
+get_code_snippet(project="tux-framework-src", pattern="<fragmento>")
+
+# Paso 5: Navegar relaciones (si es necesario)
+query_graph(project="tux-framework-src", ...)
+```
+
+### Atajos por tarea frecuente
+
+| Tarea | Comando MCP | Cuándo usarlo |
+|------|-------------|---------------|
+| **Buscar una definición** | `search_code(project="tux-framework-src", pattern="HalExecutor")` | Antes de cualquier modificación |
+| **Ver esquema del grafo** | `get_graph_schema(project="tux-framework-src")` | Al empezar en un módulo nuevo |
+| **Ver estructura de archivo** | `get_file_outline(project="tux-framework-src", path="src/tux_framework/sys/fswatcher.mojo")` | Para entender el layout antes de leer |
+| **Ver fragmento concreto** | `get_code_snippet(project="tux-framework-src", pattern="fun main")` | Para ver una función específica sin leer todo |
+| **Rastrear dependencias** | `trace_path(project="tux-framework-src", from="moduleA", to="moduleB")` | Para entender relaciones de inclusión |
+| **Comparar cambios** | `compare_graphs(project="tux-framework-src")` | Tras refactorizaciones mayores |
+
+### Anti-patrones que evitar
+
+1. ❌ **Leer archivos completos sin consultar el MCP primero** — el índice tiene el contexto completo
+2. ❌ **Buscar en todos los módulos simultáneamente** — limita a uno relevante (`tux_framework`, `tux_framework_common`, etc.)
+3. ❌ **Ignorar `index_status`** — el índice puede estar desactualizado tras cambios recientes
+4. ❌ **Usar `search_code` con patrones demasiado amplios** — sé específico para reducir resultados
+5. ❌ **Consultar MCP para sintaxis básica de Mojo** — usa la sección "Reglas de Código Mojo 1.3" en su lugar
+
+### Integración con otras secciones del documento
+
+- **Antes de modificar código** (sect. "Protocolo Obligatorio Antes de Implementar"): siempre inicia con `search_code(project="tux-framework-src", pattern="...")`
+- **Al consultar distribución de componentes** (sect. "Distribución de Componentes y Capas"): usa la "Guía de Consulta por Módulo" para identificar la capa correcta
+- **Para checks CI** (sect. "Compuertas obligatorias"): las referencias a `check_traceability.py` y `check_no_malloc.py` validan lo que el MCP indexa
+- **Para dudas de API**: consulta `modular-mcp` (documentación `mojolang.org`) para `std.*`; usa `codebase-memory-mcp` para el código del framework
+
+---
+- Usa `get_code_snippet(project="tux-framework-src")` para obtener fragmentos de código existentes.
+- Usa `get_file_outline(project="tux-framework-src")` para ver la estructura de un archivo.
+
+Para archivos `.c`/`.h`: aplica estrictamente la sección [Reglas C23](#reglas-c23) de este documento. No generes una sola línea de C sin verificar que compila limpia con las banderas de esa sección.
 
 ## Toolchain y Comandos Permitidos
 
@@ -231,18 +259,20 @@ pixi run mojo run -I src/tux_framework_common -I src/tux_framework_gpu -I src -I
 
 ### Servidores MCP (`.trae/mcp.json`)
 
-Los tres servidores MCP declarados en `.trae/mcp.json` son la vía preferente para ejecutar, consultar y descubrir; se invocan como `project.mojo`, `Modular MCP` y `Mojo shelf` (identificadores de servidor en `run_mcp`: `mcp_project_mojo`, `mcp_Modular_MCP`, `mcp_Mojo_shelf`).
+Los tres servidores MCP declarados en `.trae/mcp.json` son la vía preferente para ejecutar, consultar y descubrir; se invocan como `mojo-project`, `modular-mcp` y `mojo-shelf` (identificadores de servidor en `run_mcp`: `mcp_project_mojo`, `mcp_Modular_MCP`, `mcp_Mojo_shelf`).
 
 | Servidor | Transporte | Uso principal | Herramientas |
 |---|---|---|---|
-| `project.mojo` | stdio: `.trae/start_mojo_mcp.sh` → `.trae/mcp/mojo_server.py` | Entorno local de tux-framework: toolchain, tareas Pixi, tests, compuertas CI, compilación/ejecución Mojo y utilidades de archivos | `workspace_info`, `env_check`, `mojo_version`, `pixi_tasks`, `run_task`, `run_command`, `mojo_run`, `mojo_build`, `mojo_fmt`, `run_tests`, `run_checks`, `read_file`, `write_file`, `list_dir`, `search_text` |
-| `Modular MCP` | HTTP `https://mojo-mcp.modular.com/mcp/` | Consulta de la documentación oficial de Mojo/`std` (`mojolang.org`) antes de usar APIs no verificadas | `docs_search`, `docs_list`, `docs_get`, `docs_get_api`, `docs_xrefs`, `docs_check_imports`, `docs_examples`, `docs_changelog`, `docs_meta` |
-| `Mojo shelf` | HTTP `https://mojoshelf.org/mcp` | Descubrir, inspeccionar y obtener ejemplos de tins (bibliotecas Mojo) del registro mojo-shelf (solo lectura, anónimo) | `search_tins`, `tin_info`, `usage_example` |
+| `mojo-project` | stdio: `.trae/start_mojo_mcp.sh` → `.trae/mcp/mojo_server.py` | Entorno local de tux-framework: toolchain, tareas Pixi, tests, compuertas CI, compilación/ejecución Mojo y utilidades de archivos | `workspace_info`, `env_check`, `mojo_version`, `pixi_tasks`, `run_task`, `run_command`, `mojo_run`, `mojo_build`, `mojo_fmt`, `run_tests`, `run_checks`, `read_file`, `write_file`, `list_dir`, `search_text` |
+| `modular-mcp` | HTTP `https://mojo-mcp.modular.com/mcp/` | Consulta de la documentación oficial de Mojo/`std` (`mojolang.org`) antes de usar APIs no verificadas | `docs_search`, `docs_list`, `docs_get`, `docs_get_api`, `docs_xrefs`, `docs_check_imports`, `docs_examples`, `docs_changelog`, `docs_meta` |
+| `mojo-shelf` | HTTP `https://mojoshelf.org/mcp` | Descubrir, inspeccionar y obtener ejemplos de tins (bibliotecas Mojo) del registro mojo-shelf (solo lectura, anónimo) | `search_tins`, `tin_info`, `usage_example` |
+| `codebase-memory-mcp` | stdio: `.trae/start_mojo_mcp.sh` (servidor local indexado) | Consultar el grafo de código del framework indexado por el MCP (`tux-framework-src`): buscar símbolos, navegar nodos/aristas, obtener esquemas de grafo y verificar estado del índice | `list_projects`, `index_status`, `index_repository`, `search_code`, `get_graph_schema`, `get_code_snippet`, `get_file_outline`, `trace_path`, `query_graph`, `search_graph`, `compare_graphs`, `check_index_coverage`, `detect_changes`, `get_architecture`, `manage_adr`, `ingest_traces` |
 
-- **Ejecución local y validación (`project.mojo`):** usar sus herramientas (`run_checks` para compuertas CI + C23, `run_tests` para suites por categoría, `mojo_run`/`mojo_build`/`mojo_fmt`, `run_task`/`run_command`, `workspace_info`/`env_check`) en lugar de invocar un `mojo` global. `project.mojo` configura `MODULAR_HOME`/`PATH` del entorno Pixi (evita `unable to locate module 'std'`) y usa por defecto los cuatro include paths del perfil (`src/tux_framework_common`, `src/tux_framework_gpu`, `src`, `.`), igual que `scripts/run-tests.sh`; `run_tests` cubre las 69 suites (incluida `performance`), compila con `-O3`, aplica el arranque AOT de `test_phase3_engine` y `-Dtux_framework_TELEMETRY=true` en `test_telemetry`, y acepta `includes` para sobrescribir. Los timeouts/límites vienen de `.trae/mcp.json` (`RUN_MCP_TIMEOUT_MS=900000`, `MOJO_MCP_TIMEOUT=900`, `MOJO_MCP_LONG_TIMEOUT=3600`, `MOJO_MCP_MAX_OUTPUT=65536`, `MOJO_MCP_LOG_LEVEL=info`).
-- **APIs de Mojo/`std` (`Modular MCP`):** consultar `docs_search`/`docs_get_api`/`docs_check_imports`/`docs_changelog` antes de escribir rutas o firmas no verificadas; `out_of_scope` en `docs_check_imports` indica `max.*` (fuera del corpus de `std`), no un símbolo inexistente.
-- **Dependencias y tins (`Mojo shelf`):** usar `search_tins`/`tin_info`/`usage_example` para descubrir y decidir antes de añadir dependencias; la instalación se hace con `shelf add`/`pixi shelf update` según la skill `mojo-shelf-consume`.
-- **Veracidad:** las validaciones (tests, checks, benchmarks, compilación) se reportan con la salida real de `project.mojo` o de los comandos Pixi/scripts; nunca se simulan resultados.
+- **Ejecución local y validación (`mojo-project`):** usar sus herramientas (`run_checks` para compuertas CI + C23, `run_tests` para suites por categoría, `mojo_run`/`mojo_build`/`mojo_fmt`, `run_task`/`run_command`, `workspace_info`/`env_check`) en lugar de invocar un `mojo` global. `mojo-project` configura `MODULAR_HOME`/`PATH` del entorno Pixi (evita `unable to locate module 'std'`) y usa por defecto los cuatro include paths del perfil (`src/tux_framework_common`, `src/tux_framework_gpu`, `src`, `.`), igual que `scripts/run-tests.sh`; `run_tests` cubre las 69 suites (incluida `performance`), compila con `-O3`, aplica el arranque AOT de `test_phase3_engine` y `-Dtux_framework_TELEMETRY=true` en `test_telemetry`, y acepta `includes` para sobrescribir. Los timeouts/límites vienen de `.trae/mcp.json` (`RUN_MCP_TIMEOUT_MS=900000`, `MOJO_MCP_TIMEOUT=900`, `MOJO_MCP_LONG_TIMEOUT=3600`, `MOJO_MCP_MAX_OUTPUT=65536`, `MOJO_MCP_LOG_LEVEL=info`).
+- **APIs de Mojo/`std` (`modular-mcp`):** consultar `docs_search`/`docs_get_api`/`docs_check_imports`/`docs_changelog` antes de escribir rutas o firmas no verificadas; `out_of_scope` en `docs_check_imports` indica `max.*` (fuera del corpus de `std`), no un símbolo inexistente.
+- **Dependencias y tins (`mojo-shelf`):** usar `search_tins`/`tin_info`/`usage_example` para descubrir y decidir antes de añadir dependencias; la instalación se hace con `shelf add`/`pixi shelf update` según la skill `mojo-shelf-consume`.
+- **Consulta del grafo del framework (`codebase-memory-mcp`):** el índice `tux-framework-src` cubre solo la carpeta `src/` del workspace. Usar `search_code(project="tux-framework-src", pattern="<símbolo>")` para localizar definiciones, `get_graph_schema(project="tux-framework-src")` para ver etiquetas de nodo y tipos de arista, y `index_status(project="tux-framework-src")` para verificar que el índice está listo antes de consultar.
+- **Veracidad:** las validaciones (tests, checks, benchmarks, compilación) se reportan con la salida real de `mojo-project` o de los comandos Pixi/scripts; nunca se simulan resultados.
 
 ## Restricciones Innegociables
 
@@ -387,9 +417,28 @@ Reglas de ubicación:
 
 ## Documentación y Trazabilidad
 
-- `.trae/rules/arquitectura-tux-framework.md`: mapa vivo de arquitectura y funcionalidades por capa; **consultar antes de tocar código y actualizar en el mismo cambio** (ver [Mapa de Arquitectura](#mapa-de-arquitectura-consulta-obligatoria)).
 - `docs/ESPECIFICACION-FRAMEWORK-TUX-HETEROGENEO.md`: fuente de requisitos (Anexos A–D).
 - `docs/MANUAL-DESARROLLO-tux-framework.md`: manual de programación; actualízalo con toda API pública nueva o cambio de flujo.
 - `docs/guides/{multiarch,accelerators,plugins,crypto}.md`: guías operativas por dominio.
 - `docs/diagrams/*.mmd`: fuentes Mermaid; no incrustes diagramas solo en el informe sin su `.mmd`.
 - `tools/ci/check_traceability.py` exige las rutas, imports resueltos y ausencia de sintaxis obsoleta (`fn`, `UnsafePointer`, `@always_inline`, `@noinline`, `@parameter`, `__del__`, `InlineArray`).
+- Para consultar el grafo de código (funciones, clases, módulos, dependencias) usa el servidor MCP `codebase-memory-mcp` con el índice `tux-framework-src` (`search_code`, `get_graph_schema`, `get_code_snippet`, `get_file_outline`, `trace_path`, `query_graph`).
+
+## Guía de Consulta por Módulo
+
+Para consultar el código del framework por módulo, usa el servidor MCP `codebase-memory-mcp` con el índice `tux-framework-src`. Los módulos disponibles son:
+
+- `tux_framework`: componente nativo Mojo (HAL, detección, CRC, crypto, IPC, L2 crudo, RT/TDMA, almacenamiento, wire, exec, dispatch, plugins, backend, GPU nativo)
+- `tux_framework_common`: componente común runtime-agnóstico (contratos, memoria, integridad/FEC)
+- `tux_framework_db`: componente de bases de datos (DBBridge, MariaDB, PostgreSQL, SQLite)
+- `tux_framework_gpu`: componente MAX/GPU/inferencia (runtime, kernels, operators, inference, facade)
+- `tux_framework_machines`: componente de máquinas (kinematics, compiler, loader, manager, types)
+
+Ejemplo de consulta:
+```python
+# Buscar la clase HalExecutor en tux_framework
+search_code(project="tux-framework-src", pattern="HalExecutor")
+
+# Obtener el esquema del grafo para tux_framework_common
+get_graph_schema(project="tux-framework-src")
+```

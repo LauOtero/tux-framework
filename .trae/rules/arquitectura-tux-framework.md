@@ -1,1 +1,0 @@
-/mnt/netac/MI_MUNDO/PROYECTOS/KLIPPER/PROYECTOS/TuxedoRT-Mojo/lib_mojo/tux-framework/rules/arquitectura-tux-framework.md

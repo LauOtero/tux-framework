@@ -363,6 +363,12 @@ from tux_framework.sys.dynlib import (
     open_library,
     resolve_symbol,
 )
+from tux_framework.sys.fswatcher import (
+    FS_EVENT_SLOTS,
+    FsEvent,
+    FsEventKind,
+    NativeFsWatcher,
+)
 from tux_framework.threads import (
     COND_BYTES,
     MUTEX_BYTES,
@@ -395,4 +401,11 @@ from tux_framework.threads import (
     pin_current_to_cpu,
     spawn_n,
     yield_now,
+)
+from tux_framework.hardware import (
+    ThermalThreshold,
+    ThermalReading,
+    ThermalState,
+    init as thermal_init,
+    update_reading as thermal_update_reading,
 )

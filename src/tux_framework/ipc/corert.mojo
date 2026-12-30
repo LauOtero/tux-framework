@@ -1,6 +1,6 @@
-"""Protocolo POD y cliente UDS del broker de núcleos TuxCoreRT (`tuxcorertd`, v0.4).
+"""Protocolo POD y cliente UDS del broker de núcleos TuxCoreRT (`tuxrtd`, v0.4).
 
-Define el contrato binario estable con el daemon `tuxcorertd` (mensaje POD de
+Define el contrato binario estable con el daemon `tuxrtd` (mensaje POD de
 704 bytes, sin punteros ni longitud variable) y un cliente UDS reutilizable por
 cualquier consumidor del broker de núcleos.
 
@@ -56,9 +56,9 @@ comptime CORERT_COREFLAG_HOUSEKEEPING: UInt32 = 0x0001
 comptime CORERT_COREFLAG_ISOLATABLE: UInt32 = 0x0002
 comptime CORERT_COREFLAG_SMT: UInt32 = 0x0004
 
-comptime CORERT_SOCKET_PATH_PRIMARY: String = "/run/tuxcorertd.sock"
-comptime CORERT_SOCKET_PATH_VAR: String = "/var/run/tuxcorertd.sock"
-comptime CORERT_SOCKET_PATH_TMP: String = "/tmp/tuxcorertd.sock"
+comptime CORERT_SOCKET_PATH_PRIMARY: String = "/run/tuxrtd.sock"
+comptime CORERT_SOCKET_PATH_VAR: String = "/var/run/tuxrtd.sock"
+comptime CORERT_SOCKET_PATH_TMP: String = "/tmp/tuxrtd.sock"
 
 
 enum CorertCmd(Equatable, ImplicitlyCopyable, Writable):
@@ -211,7 +211,7 @@ enum CorertError(Equatable, ImplicitlyCopyable, Writable):
     case internal
 
     def code(self) -> Int:
-        """Código negativo compatible con `tuxcorertd_err_t`."""
+        """Código negativo compatible con `tuxrtd_err_t`."""
         match self:
             case .ok:
                 return 0
@@ -632,7 +632,7 @@ def corert_socket_path() -> String:
 
 
 def corert_available() -> Bool:
-    """True si existe algún socket de `tuxcorertd` en el sistema."""
+    """True si existe algún socket de `tuxrtd` en el sistema."""
     return corert_socket_path().byte_length() > 0
 
 
@@ -739,7 +739,7 @@ struct CorertClient(Movable):
         self.connected = False
 
     def connect(mut self, path: String = "") raises HalError:
-        """Conecta al socket UDS de `tuxcorertd`.
+        """Conecta al socket UDS de `tuxrtd`.
 
         Si `path` está vacío o es la ruta primaria inexistente, descubre el
         socket en `/run`, `/var/run` o `/tmp`.

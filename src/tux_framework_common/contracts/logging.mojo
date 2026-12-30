@@ -4,7 +4,7 @@ Formato determinista y sin asignación dinámica implícita en la ruta de
 formateo: `format_log` construye una línea `[NIVEL] módulo: mensaje`.
 """
 
-enum LogLevel(Equatable, ImplicitlyCopyable):
+enum LogLevel(Comparable, Hashable, ImplicitlyCopyable, Writable):
     """Niveles de registro ordenados de menor a mayor severidad."""
 
     case debug
@@ -12,28 +12,44 @@ enum LogLevel(Equatable, ImplicitlyCopyable):
     case warn
     case error
 
+    # rank: base de todo (orden y label)
     @inline(.always)
     def rank(self) -> Int:
         match self:
-            case .debug:
-                return 0
-            case .info:
-                return 1
-            case .warn:
-                return 2
-            case .error:
-                return 3
+            case .debug: return 0
+            case .info:  return 1
+            case .warn:  return 2
+            case .error: return 3
 
-    def label(self) -> String:
+    # label devuelve StringLiteral -> 0 asignaciones
+    #    (StringLiteral convierte implícitamente a String si hace falta)
+    @inline(.always)
+    def label(self) -> StringLiteral:
         match self:
-            case .debug:
-                return "DEBUG"
-            case .info:
-                return "INFO"
-            case .warn:
-                return "WARN"
-            case .error:
-                return "ERROR"
+            case .debug: return "DEBUG"
+            case .info:  return "INFO"
+            case .warn:  return "WARN"
+            case .error: return "ERROR"
+
+    # orden por severidad. Comparable deriva <=, >, >= de __lt__ + __eq__
+    @inline(.always)
+    def __lt__(self, other: Self) -> Bool:
+        return self.rank() < other.rank()
+
+    # Writable: print(level) usa label() sin asignar
+    def write_to(self, mut writer: Some[Writable]):
+        writer.write(self.label())
+
+    # parse manual (1.3 no tiene string_to_enum)
+    @inline(.always)
+    @staticmethod
+    def parse(name: String) -> Optional[Self]:
+        match name:
+            case "debug": return Optional(Self.debug)
+            case "info":  return Optional(Self.info)
+            case "warn":  return Optional(Self.warn)
+            case "error": return Optional(Self.error)
+            case _:       return None
 
 
 @fieldwise_init

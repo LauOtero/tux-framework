@@ -1,0 +1,27 @@
+# Manifiesto de build del componente máquinas/arquitectura (tux-framework-machines).
+# Raíz de inclusión: -I src
+# Depende de tux_framework_common (para contratos); NUNCA de max.* ni de tux_framework_gpu.
+
+[component]
+name = "tux-framework-machines"
+version = "0.1.0"
+kind = "mojo-machines"
+abi_version = 1
+language = "mojo-1.3"
+
+[build]
+include_root = "src"
+packages = [
+    "tux-framework-machines",
+]
+
+[dependencies]
+mojo = ">=1.3.0,<2"
+tux_framework_common = { include = "src/tux_framework_common", version = "0.1.0", packages = ["contracts"] }
+# Prohibido: max-all / max.* (modo Mojo autónomo sin MAX)
+# Prohibido: tux_framework (la capa de máquinas es independiente)
+
+[interfaces.public]
+hardware = ["machine"]
+sys = ["devicetree", "topology"]
+plugins = ["compiler", "loader", "manager", "types"]
